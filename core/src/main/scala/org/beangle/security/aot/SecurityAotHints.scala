@@ -21,6 +21,7 @@ import org.beangle.commons.aot.AotHintRegistrar
 import org.beangle.security.authc.*
 import org.beangle.security.authz.*
 import org.beangle.security.mgt.*
+import org.beangle.security.mfa.TotpVerifyResult
 import org.beangle.security.realm.*
 import org.beangle.security.session.*
 import org.beangle.security.web.*
@@ -81,6 +82,7 @@ class SecurityAotHints extends AotHintRegistrar {
     // Scala 3 枚举（实体/会话模型属性类型）
     hints.registerEnum(classOf[EventType])
     hints.registerEnum(classOf[Scope])
+    hints.registerEnum(classOf[TotpVerifyResult])
   }
 
 }
