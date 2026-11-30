@@ -25,6 +25,7 @@ val beangle_jdbc = "org.beangle.jdbc" % "beangle-jdbc" % "1.1.21"
 val beangle_cache = "org.beangle.cache" % "beangle-cache" % "0.1.24"
 val beangle_web = "org.beangle.web" % "beangle-web" % "0.7.12"
 val beangle_serializer = "org.beangle.serializer" % "beangle-serializer" % "0.1.30"
+val beangle_notify = "org.beangle.notify" % "beangle-notify" % "0.1.28"
 
 lazy val root = (project in file("."))
   .settings(
@@ -32,7 +33,7 @@ lazy val root = (project in file("."))
     common,
     publish / skip := true
   )
-  .aggregate(core)
+  .aggregate(core, ids)
 
 lazy val core = (project in file("core"))
   .settings(
@@ -45,3 +46,13 @@ lazy val core = (project in file("core"))
     libraryDependencies ++= Seq(logback_classic % "test", beangle_serializer % "test", scalatest, mockito)
   )
 
+lazy val ids = (project in file("ids"))
+  .settings(
+    name := "beangle-ids",
+    common,
+    description := "The Beangle IDS Library",
+    homepage := Some(uri("https://beangle.github.io/ids/index.html")),
+    libraryDependencies ++= Seq(logback_classic % "test", scalatest, beangle_commons, beangle_jdbc, beangle_cache),
+    libraryDependencies ++= Seq(beangle_notify, jedis, caffeine)
+  )
+  .dependsOn(core)
