@@ -19,6 +19,7 @@ package org.beangle.security.realm.cas
 
 import jakarta.servlet.http.{HttpServletRequest, HttpServletResponse}
 import org.beangle.security.SecurityLogger
+import org.beangle.security.authc.BadPreauthTokenException
 import org.beangle.security.web.session.CookieSessionIdReader
 import org.mockito.ArgumentMatchers.any
 import org.mockito.Mockito.{mock, verify, when}
@@ -27,6 +28,7 @@ import org.mockito.stubbing.Answer
 import org.scalatest.funspec.AnyFunSpec
 import org.scalatest.matchers.should.Matchers
 
+import java.io.{PrintWriter, StringWriter}
 import java.net.URLEncoder
 
 class CasEntryPointTest extends AnyFunSpec, Matchers {
@@ -113,6 +115,25 @@ class CasEntryPointTest extends AnyFunSpec, Matchers {
       // cas协议参数不参与service比对
       val service = entryPoint.serviceUrl(mockRequest("/cas/login", "renew=true&ticket=ST-95841"))
       assert(service == "https://yjs.shcmusic.edu.cn/cas/login")
+    }
+
+    it("escape breakable authentication error") {
+      val config = new CasConfig("https://cas")
+      val ep = new CasEntryPoint(config)
+      val request = mock(classOf[HttpServletRequest])
+      when(request.getRequestURI).thenReturn("/cas/login")
+      when(request.getContextPath).thenReturn("")
+      when(request.getServletPath).thenReturn("/cas/login")
+      val output = new StringWriter()
+      val response = mock(classOf[HttpServletResponse])
+      when(response.getWriter).thenReturn(new PrintWriter(output))
+
+      val payload = """<div><template shadowrootmode="open"><slot onslotchange="alert(1)"></slot></template></div>"""
+      ep.commence(request, response, new BadPreauthTokenException("CAS验证失败", payload, null))
+
+      val body = output.toString
+      body should include("&lt;div&gt;")
+      body should not include "<div>"
     }
 
     def checkRoundTrip(entryPoint: CasEntryPoint, uri: String, queryString: String): Unit = {

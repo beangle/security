@@ -18,8 +18,8 @@
 package org.beangle.security.realm.cas
 
 import jakarta.servlet.http.{HttpServletRequest, HttpServletResponse}
-import org.beangle.commons.json.{JsonArray, JsonObject}
 import org.beangle.commons.lang.Strings
+import org.beangle.commons.text.escape.XmlEscaper
 import org.beangle.security.authc.AuthenticationException
 import org.beangle.security.web.ContentNegotiationEntryPoint
 import org.beangle.security.web.session.SessionIdReader
@@ -32,7 +32,7 @@ import java.util as ju
 object CasEntryPoint {
 
   /** 构造本站 service url。剔除 cas 协议保留参数(ticket、renew 等)，保证登录时注册的 service
-   *  与回跳校验时提交的 service 完全一致。
+   * 与回跳校验时提交的 service 完全一致。
    */
   def serviceUrl(req: HttpServletRequest, reservedNames: Set[String] = CasConfig.ReservedNames): String = {
     val buffer = new StringBuilder()
@@ -81,7 +81,9 @@ class CasEntryPoint(val config: CasConfig) extends ContentNegotiationEntryPoint 
         val writer = res.getWriter
         writer.append("<!DOCTYPE html>\n<html lang=\"zh_CN\">" +
           "<head><meta http-equiv=\"content-type\" content=\"text/html;charset=utf-8\" /></head><body><p>")
-        writer.append(String.valueOf(ae.principal.toString)).append(ae.getMessage())
+        val principal = Option(ae.principal).map(_.toString).getOrElse("")
+        val message = Option(ae.getMessage).getOrElse("")
+        writer.append(XmlEscaper.escapeText(message)).append(":").append(XmlEscaper.escapeText(principal))
         writer.append("<p></body></html>")
       }
     } else {

@@ -22,6 +22,7 @@ import jakarta.servlet.http.{HttpServletRequest, HttpServletResponse}
 import org.beangle.commons.activation.MediaTypes
 import org.beangle.commons.json.{JsonArray, JsonObject}
 import org.beangle.commons.lang.Strings
+import org.beangle.commons.text.escape.XmlEscaper
 import org.beangle.security.authc.AuthenticationException
 import org.beangle.web.servlet.http.accept.{ContentNegotiationManager, ContentNegotiationManagerFactory}
 import org.beangle.web.servlet.url.UrlBuilder
@@ -79,7 +80,8 @@ class UrlEntryPoint(val url: String) extends ContentNegotiationEntryPoint {
   override def commence(req: HttpServletRequest, res: HttpServletResponse, ae: AuthenticationException): Unit = {
     val failOnLogin = req.getRequestURI == Strings.replace(req.getContextPath + url, "//", "/")
     if (failOnLogin) {
-      res.getWriter.println(ae.getMessage)
+      val message = Option(ae).flatMap(x => Option(x.getMessage)).getOrElse("Unauthorized")
+      res.getWriter.println(XmlEscaper.escapeText(message))
     } else {
       // redirect to login page. Use https if forceHttps true
       val url = determineUrl(req, ae)
