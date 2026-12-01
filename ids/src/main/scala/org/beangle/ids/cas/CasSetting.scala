@@ -38,7 +38,7 @@ class CasSetting {
   var forceHttps: Boolean = uninitialized
   /** 是否检查密码强度 */
   var checkPasswordStrength: Boolean = uninitialized
-  /** 允许的client */
+  /** 允许的客户端地址。完整匹配、子路径，或未指定端口时允许任意数字端口。 */
   var clients: mutable.Buffer[String] = Collections.newBuffer[String]
   /** 其他SSO登录地址 */
   var remoteLoginUrl: Option[String] = None

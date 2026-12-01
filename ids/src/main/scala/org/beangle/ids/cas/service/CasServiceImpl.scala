@@ -26,6 +26,11 @@ import scala.compiletime.uninitialized
 class CasServiceImpl extends CasService {
 
   var setting: CasSetting = uninitialized
+  private lazy val clients: Seq[String] = setting.clients.iterator
+    .filter(client => Strings.isNotEmpty(client))
+    .map(client => if (client.endsWith("/")) client.substring(0, client.length - 1) else client)
+    .toList
+
   private val messages: Map[Class[?], String] = Map(
     classOf[AccountExpiredException] -> "账户过期",
     classOf[UsernameNotFoundException] -> "找不到该用户",
@@ -44,10 +49,28 @@ class CasServiceImpl extends CasService {
     if (Strings.isEmpty(url)) {
       true
     } else {
-      val rs = setting.clients.find { x =>
-        url.startsWith(x)
+      clients.exists(client => matchesClient(url, client))
+    }
+  }
+
+  private def matchesClient(url: String, client: String): Boolean = {
+    url == client || matchesPath(url, client) || matchesPort(url, client)
+  }
+
+  private def matchesPath(url: String, client: String): Boolean = {
+    url.length > client.length && url.startsWith(client) && url.charAt(client.length) == '/'
+  }
+
+  private def matchesPort(url: String, client: String): Boolean = {
+    val portStart = client.length + 1
+    if (url.length <= portStart || !url.startsWith(client) || url.charAt(client.length) != ':') {
+      false
+    } else {
+      var index = portStart
+      while (index < url.length && url.charAt(index).isDigit) {
+        index += 1
       }
-      rs.nonEmpty
+      index > portStart && (index == url.length || url.charAt(index) == '/' || url.charAt(index) == '?' || url.charAt(index) == '#')
     }
   }
 }
