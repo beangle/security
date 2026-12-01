@@ -19,17 +19,14 @@ package org.beangle.ids.cas.service
 
 import org.beangle.commons.lang.Strings
 import org.beangle.ids.cas.CasSetting
-import org.beangle.security.authc._
+import org.beangle.security.authc.*
 import org.beangle.security.session.OvermaxSessionException
+
 import scala.compiletime.uninitialized
 
 class CasServiceImpl extends CasService {
 
   var setting: CasSetting = uninitialized
-  private lazy val clients: Seq[String] = setting.clients.iterator
-    .filter(client => Strings.isNotEmpty(client))
-    .map(client => if (client.endsWith("/")) client.substring(0, client.length - 1) else client)
-    .toList
 
   private val messages: Map[Class[?], String] = Map(
     classOf[AccountExpiredException] -> "账户过期",
@@ -49,7 +46,7 @@ class CasServiceImpl extends CasService {
     if (Strings.isEmpty(url)) {
       true
     } else {
-      clients.exists(client => matchesClient(url, client))
+      setting.clients.exists(client => matchesClient(url, client))
     }
   }
 

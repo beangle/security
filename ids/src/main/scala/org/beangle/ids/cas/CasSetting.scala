@@ -17,15 +17,15 @@
 
 package org.beangle.ids.cas
 
-import org.beangle.commons.collection.Collections
+import org.beangle.commons.bean.Initializing
+import org.beangle.commons.lang.Strings
 
-import scala.collection.mutable
 import scala.compiletime.uninitialized
 
 /** Cas 服务设置
  *
  */
-class CasSetting {
+class CasSetting extends Initializing {
   /** 是否登录界面启用验证码 */
   var enableCaptcha: Boolean = uninitialized
   /** 登录界面是否显示Local/Remote选项 */
@@ -39,7 +39,15 @@ class CasSetting {
   /** 是否检查密码强度 */
   var checkPasswordStrength: Boolean = uninitialized
   /** 允许的客户端地址。完整匹配、子路径，或未指定端口时允许任意数字端口。 */
-  var clients: mutable.Buffer[String] = Collections.newBuffer[String]
+  var clients: List[String] = List.empty[String]
+
+  override def init(): Unit = {
+    clients = Option(clients).getOrElse(List.empty[String]).iterator
+      .filter(client => Strings.isNotEmpty(client))
+      .map(client => if (client.endsWith("/")) client.substring(0, client.length - 1) else client)
+      .toList
+  }
+
   /** 其他SSO登录地址 */
   var remoteLoginUrl: Option[String] = None
   /** 其他SSO退出地址 */

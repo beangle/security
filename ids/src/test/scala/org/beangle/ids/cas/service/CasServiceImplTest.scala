@@ -25,7 +25,8 @@ class CasServiceImplTest extends AnyFunSuite, Matchers {
 
   private def service(clients: String*): CasServiceImpl = {
     val setting = new CasSetting
-    setting.clients ++= clients
+    setting.clients = clients.toList
+    setting.init()
     val service = new CasServiceImpl
     service.setting = setting
     service
@@ -34,6 +35,13 @@ class CasServiceImplTest extends AnyFunSuite, Matchers {
   test("empty service is allowed") {
     service().isValidClient(null) should be(true)
     service().isValidClient("") should be(true)
+  }
+
+  test("clients are normalized when initialized") {
+    val setting = new CasSetting
+    setting.clients = List("http://localhost/", "", "http://127.0.0.1:8080/")
+    setting.init()
+    setting.clients should be(List("http://localhost", "http://127.0.0.1:8080"))
   }
 
   test("service must equal or be under an allowed client") {
