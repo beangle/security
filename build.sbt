@@ -1,17 +1,17 @@
 import org.beangle.parent.Dependencies.*
 import org.beangle.parent.Settings.*
 
-ThisBuild / organization := "org.beangle.security"
-ThisBuild / version := "4.5.6-SNAPSHOT"
+organization := "org.beangle.security"
+version := "4.5.6-SNAPSHOT"
 
-ThisBuild / scmInfo := Some(
+scmInfo := Some(
   ScmInfo(
     uri("https://github.com/beangle/security"),
     "scm:git@github.com:beangle/security.git"
   )
 )
 
-ThisBuild / developers := List(
+developers := List(
   Developer(
     id = "chaostone",
     name = "Tihua Duan",
@@ -20,7 +20,7 @@ ThisBuild / developers := List(
   )
 )
 
-val beangle_commons = "org.beangle.commons" % "beangle-commons" % "6.3.9-SNAPSHOT"
+val beangle_commons = "org.beangle.commons" % "beangle-commons" % "6.3.9"
 val beangle_jdbc = "org.beangle.jdbc" % "beangle-jdbc" % "1.1.21"
 val beangle_cache = "org.beangle.cache" % "beangle-cache" % "0.1.24"
 val beangle_web = "org.beangle.web" % "beangle-web" % "0.7.12"
