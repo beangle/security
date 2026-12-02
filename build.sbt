@@ -2,7 +2,7 @@ import org.beangle.parent.Dependencies.*
 import org.beangle.parent.Settings.*
 
 organization := "org.beangle.security"
-version := "4.5.6"
+version := "4.5.7-SNAPSHOT"
 
 scmInfo := Some(
   ScmInfo(
