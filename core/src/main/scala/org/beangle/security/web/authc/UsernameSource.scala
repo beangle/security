@@ -20,6 +20,7 @@ package org.beangle.security.web.authc
 import jakarta.servlet.http.HttpServletRequest
 import org.beangle.commons.lang.Strings
 import org.beangle.security.SecurityLogger
+
 import scala.compiletime.uninitialized
 
 /**
@@ -46,12 +47,10 @@ abstract class AbstractCookieUsernameSource extends UsernameSource {
   override def getCredential(request: HttpServletRequest): Option[Any] = {
     val cookies = request.getCookies
     if (cookies != null) {
-      cookies.find(c => c.getName == cookieName) match {
-        case Some(c) => Some(c.getValue)
-        case None => None
-      }
+      cookies.find(c => c.getName == cookieName).map(c => c.getValue)
+    } else {
+      None
     }
-    None
   }
 }
 
