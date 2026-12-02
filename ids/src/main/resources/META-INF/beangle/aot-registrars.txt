@@ -1,0 +1,2 @@
+# beangle-ids 库 AOT 注册器（org.beangle.ids.*，随 ids jar 发布）
+org.beangle.ids.aot.IdsAotHints

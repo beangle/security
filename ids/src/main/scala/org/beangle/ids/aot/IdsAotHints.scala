@@ -49,10 +49,22 @@ class IdsAotHints extends AotHintRegistrar {
       classOf[MfaSmsChallengeService],
       classOf[MfaTotpService],
       classOf[MfaVerifiedToken])
+    registerSerialization()
     hints.registerType(classOf[UserMobileProvider.type])
     hints.registerEnum(classOf[MfaChallengeError])
     hints.registerEnum(classOf[MfaChallengePhase])
     hints.registerEnum(classOf[MfaMethod])
     hints.registerEnum(classOf[MfaVerifyResult])
+  }
+
+  /** MFA/扫码登录记录走 Redis + Java 序列化。
+   *
+   *  `MfaChallenge` 使用 `Externalizable` 显式写入基础类型和 UTF-8 字节，缓存中
+   *  不会出现 Scala `Option`/`Set`/枚举对象；仅注册类本身及公共无参构造器。
+   *  `QrcodeRecord` 同样是 `Externalizable`，需要公共无参构造器。
+   */
+  private def registerSerialization(): Unit = {
+    hints.registerSerializable(classOf[MfaChallenge])
+    hints.registerType(classOf[ticket.QrcodeRecord])
   }
 }
